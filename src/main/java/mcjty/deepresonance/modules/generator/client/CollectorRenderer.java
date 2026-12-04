@@ -6,13 +6,10 @@ import mcjty.deepresonance.modules.generator.GeneratorModule;
 import mcjty.deepresonance.modules.generator.block.EnergyCollectorTileEntity;
 import mcjty.deepresonance.modules.generator.util.GeneratorConfig;
 import mcjty.deepresonance.setup.ClientSetup;
-import mcjty.lib.client.CustomRenderTypes;
-import mcjty.lib.client.DelayedRenderer;
 import mcjty.lib.client.RenderHelper;
 import mcjty.lib.client.RenderSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -27,12 +24,6 @@ import java.util.Set;
 
 public class CollectorRenderer implements BlockEntityRenderer<EnergyCollectorTileEntity> {
 
-    private static final RenderSettings SETTINGS = RenderSettings.builder()
-            .color(255, 0, 0)
-            .renderType(CustomRenderTypes.TRANSLUCENT_LIGHTNING_NOLIGHTMAPS)
-            .width(.1f)
-            .alpha(200)
-            .build();
     private static final RenderSettings SETTINGS_LASER = RenderSettings.builder()
             .width(.1f)
             .alpha(128)
@@ -66,10 +57,9 @@ public class CollectorRenderer implements BlockEntityRenderer<EnergyCollectorTil
             return;
         }
 
-        DelayedRenderer.addRender(RenderType.translucent(), tileEntity.getBlockPos(), (stack, buf) -> {
-            renderHalo(stack, buf);
-            renderLasers(tileEntity.getBlockPos(), tileEntity.getLaserStartup(), tileEntity.getCrystals(), stack, buf);
-        });
+        VertexConsumer effects = GeneratorEffectRenderer.getBuffer();
+        renderHalo(matrixStack, effects);
+        renderLasers(tileEntity.getBlockPos(), tileEntity.getLaserStartup(), tileEntity.getCrystals(), matrixStack, effects);
     }
 
     private void renderHalo(PoseStack matrixStack, VertexConsumer buffer) {

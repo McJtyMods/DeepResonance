@@ -94,11 +94,10 @@ public class GeneratorModule implements IModule {
                 Dob.blockBuilder(GENERATOR_CONTROLLER_BLOCK)
                         .blockState(provider -> {
                             provider.horizontalOrientedBlock(GeneratorModule.GENERATOR_CONTROLLER_BLOCK.get(), (state, builder) -> {
-                                if (state.getValue(BlockStateProperties.POWERED)) {
-                                    builder.modelFile(provider.frontBasedModel(provider.name(state.getBlock()), new ResourceLocation(DeepResonance.MODID, "block/generator_controller_on"), DEFAULT_SIDE, DEFAULT_TOP, DEFAULT_BOTTOM));
-                                } else {
-                                    builder.modelFile(provider.frontBasedModel(provider.name(state.getBlock()), new ResourceLocation(DeepResonance.MODID, "block/generator_controller"), DEFAULT_SIDE, DEFAULT_TOP, DEFAULT_BOTTOM));
-                                }
+                                String name = provider.name(state.getBlock());
+                                String model = state.getValue(BlockStateProperties.POWERED) ? name + "_on" : name;
+                                builder.modelFile(provider.frontBasedModel(model, new ResourceLocation(DeepResonance.MODID, "block/" + model),
+                                        DEFAULT_SIDE, DEFAULT_TOP, DEFAULT_BOTTOM));
                             });
                         })
                         .parentedItem()

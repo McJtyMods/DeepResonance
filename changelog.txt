@@ -1,3 +1,10 @@
+1.20-5.0.9:
+- Fixed collector laser beams and glows masking each other from certain angles.
+- Fixed seams and missing inside faces on tanks. Adjacent tanks now hide their shared walls.
+- Fixed smelters losing their connection to a tank after it is replaced.
+- Fixed flickering surfaces and gaps around the Crystallizer window and casing.
+- Fixed the generator controller panel showing Off while the generator is running.
+
 1.20-5.0.8:
 - Added the operator-only /deepresonance testsetup command for purification, power generation, crystallization, and ore smelting stations.
 - Fixed the laser grille showing terrain through adjacent solid blocks.

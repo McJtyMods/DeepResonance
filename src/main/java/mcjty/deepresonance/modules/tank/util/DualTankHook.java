@@ -13,22 +13,22 @@ import java.lang.ref.WeakReference;
 
 public class DualTankHook {
 
-    public DualTankHook(BlockEntity tile, Direction dir1, Direction dir2) {
-        this.tile = new WeakReference<>(tile);
-        this.dir1 = dir1;
-        this.dir2 = dir2;
-        this.allowDuplicates = false;
-        this.timeout = this.timeCounter = 0;
-    }
-
     private final WeakReference<BlockEntity> tile;
     private final Direction dir1;
     private final Direction dir2;
     private boolean allowDuplicates;
     private int timeout;
     private int timeCounter;
-    private IFluidHandler tank1;
-    private IFluidHandler tank2;
+    private BlockEntity tank1Block;
+    private BlockEntity tank2Block;
+    private LazyOptional<IFluidHandler> tank1 = LazyOptional.empty();
+    private LazyOptional<IFluidHandler> tank2 = LazyOptional.empty();
+
+    public DualTankHook(BlockEntity tile, Direction dir1, Direction dir2) {
+        this.tile = new WeakReference<>(tile);
+        this.dir1 = dir1;
+        this.dir2 = dir2;
+    }
 
     /**
      * Allows the 2 tanks to be the same tank (in case of multiblocks)
@@ -39,7 +39,7 @@ public class DualTankHook {
     }
 
     /**
-     * Sets a timeout value vor validation, prevent checking every tick when tanks are missing
+     * Sets a timeout for retrying unavailable fluid capabilities.
      *
      * @param timeout The timeout (in the number of {@link DualTankHook#checkTanks()} calls)
      */
@@ -49,19 +49,19 @@ public class DualTankHook {
     }
 
     public IFluidHandler getTank1() {
-        return tank1;
+        return tank1.orElse(null);
     }
 
     public IFluidHandler getTank2() {
-        return tank2;
+        return tank2.orElse(null);
     }
 
     public boolean tank1Present() {
-        return tank1 != null;
+        return tank1.isPresent();
     }
 
     public boolean tank2Present() {
-        return tank2 != null;
+        return tank2.isPresent();
     }
 
     public boolean checkTankContents(Fluid fluid1, Fluid fluid2) {
@@ -81,57 +81,54 @@ public class DualTankHook {
         }
         Level world = be.getLevel();
         BlockPos pos = be.getBlockPos();
-        boolean check = false;
+        // A replaced block can leave its old capability usable even though it no longer occupies this position.
+        BlockEntity input = world.getBlockEntity(pos.relative(dir1));
+        if (input != tank1Block) {
+            tank1Block = input;
+            tank1 = LazyOptional.empty();
+            timeCounter = 0;
+        }
+        BlockEntity output = world.getBlockEntity(pos.relative(dir2));
+        if (output != tank2Block) {
+            tank2Block = output;
+            tank2 = LazyOptional.empty();
+            timeCounter = 0;
+        }
+
+        boolean needsInput = !tank1Present();
+        boolean needsOutput = !tank2Present();
+        if (!needsInput && !needsOutput) {
+            return true;
+        }
+        if (timeCounter > 0) {
+            timeCounter--;
+            return false;
+        }
+        timeCounter = timeout;
+        if (needsInput) {
+            tank1 = findTank(input, dir1);
+        }
         if (!tank1Present()) {
-            if (timeCounter > 0) {
-                timeCounter--;
-                return false;
-            }
-            check = true;
-            BlockEntity tile = world.getBlockEntity(pos.relative(dir1));
-            if (tile != null) {
-                LazyOptional<IFluidHandler> f = tile.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN);
-                if (f.isPresent()) {
-                    tank1 = f.orElse(null);
-                    if (!allowDuplicates && tank2Present() && getTank2().equals(getTank1())) {
-                        tank1 = null; //Do not circle-inject
-                        return false;
-                    }
-                } else {
-                    tank1 = null;
-                    return false;
-                }
-            } else {
-                return false;
-            }
+            return false;
+        }
+        if (needsOutput) {
+            tank2 = findTank(output, dir2);
         }
         if (!tank2Present()) {
-            if (timeCounter > 0) {
-                timeCounter--;
-                return false;
-            }
-            check = true;
-            BlockEntity tile = world.getBlockEntity(pos.relative(dir2));
-            if (tile != null) {
-                LazyOptional<IFluidHandler> f = tile.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP);
-                if (f.isPresent()) {
-                    tank2 = f.orElse(null);
-                    if (!allowDuplicates && tank1Present() && getTank1().equals(getTank2())) {
-                        tank2 = null; //Do not circle-inject
-                        return false;
-                    }
-                } else {
-                    tank2 = null;
-                    return false;
-                }
-            } else {
-                return false;
-            }
+            return false;
         }
-        if (check) {
-            timeCounter = timeout;
+        if (!allowDuplicates && getTank1().equals(getTank2())) {
+            if (needsOutput) {
+                tank2 = LazyOptional.empty();
+            } else {
+                tank1 = LazyOptional.empty();
+            }
+            return false;
         }
         return true;
     }
 
+    private static LazyOptional<IFluidHandler> findTank(BlockEntity tank, Direction direction) {
+        return tank == null ? LazyOptional.empty() : tank.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite());
+    }
 }
