@@ -22,6 +22,7 @@ public class GeneratorControllerBlock extends BaseBlock {
                 .manualEntry(ManualHelper.create("deepresonance:generator/generator"))
                 .info(TooltipBuilder.key("message.deepresonance.shiftmessage"))
                 .infoShift(TooltipBuilder.header()));
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.POWERED, false));
     }
 
     @Override

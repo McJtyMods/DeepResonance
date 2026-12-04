@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "deepresonance:block/machine_bottom",
+    "east": "deepresonance:block/machine_side",
+    "north": "deepresonance:block/generator_controller_on",
+    "particle": "deepresonance:block/generator_controller_on",
+    "south": "deepresonance:block/machine_side",
+    "up": "deepresonance:block/machine_top",
+    "west": "deepresonance:block/machine_side"
+  }
+}

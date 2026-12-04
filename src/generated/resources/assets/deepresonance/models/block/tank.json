@@ -1,9 +1,515 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
-  "render_type": "minecraft:translucent",
+  "parent": "minecraft:block/block",
+  "children": {
+    "frame": {
+      "elements": [
+        {
+          "faces": {
+            "down": {
+              "cullface": "down",
+              "texture": "#bottom"
+            },
+            "up": {
+              "cullface": "down",
+              "texture": "#bottom"
+            }
+          },
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            0,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "cullface": "up",
+              "texture": "#top"
+            },
+            "up": {
+              "cullface": "up",
+              "texture": "#top"
+            }
+          },
+          "from": [
+            0,
+            16,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "north",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "north",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            3,
+            0
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "north",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "north",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            13,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            0
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "north",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "north",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            3,
+            0
+          ],
+          "to": [
+            3,
+            13,
+            0
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "north",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "north",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            13,
+            3,
+            0
+          ],
+          "to": [
+            16,
+            13,
+            0
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "south",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "south",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            0,
+            16
+          ],
+          "to": [
+            16,
+            3,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "south",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "south",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            13,
+            16
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "south",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "south",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            3,
+            16
+          ],
+          "to": [
+            3,
+            13,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "south",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "south",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            13,
+            3,
+            16
+          ],
+          "to": [
+            16,
+            13,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "west",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "west",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            0,
+            3,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "west",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "west",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            13,
+            0
+          ],
+          "to": [
+            0,
+            16,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "west",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "west",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            3,
+            0
+          ],
+          "to": [
+            0,
+            13,
+            3
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "west",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "west",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            3,
+            13
+          ],
+          "to": [
+            0,
+            13,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "east",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "east",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            16,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            3,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "east",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "east",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            16,
+            13,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "east",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "east",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            16,
+            3,
+            0
+          ],
+          "to": [
+            16,
+            13,
+            3
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "east",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "east",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            16,
+            3,
+            13
+          ],
+          "to": [
+            16,
+            13,
+            16
+          ]
+        }
+      ],
+      "render_type": "minecraft:cutout_mipped",
+      "textures": {
+        "bottom": "deepresonance:block/tank_bottom",
+        "side": "deepresonance:block/tank_side",
+        "top": "deepresonance:block/tank_top"
+      }
+    },
+    "glass": {
+      "elements": [
+        {
+          "faces": {
+            "north": {
+              "cullface": "north",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "north",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            3,
+            3,
+            0
+          ],
+          "to": [
+            13,
+            13,
+            0
+          ]
+        },
+        {
+          "faces": {
+            "north": {
+              "cullface": "south",
+              "texture": "#side"
+            },
+            "south": {
+              "cullface": "south",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            3,
+            3,
+            16
+          ],
+          "to": [
+            13,
+            13,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "west",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "west",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            0,
+            3,
+            3
+          ],
+          "to": [
+            0,
+            13,
+            13
+          ]
+        },
+        {
+          "faces": {
+            "east": {
+              "cullface": "east",
+              "texture": "#side"
+            },
+            "west": {
+              "cullface": "east",
+              "texture": "#side"
+            }
+          },
+          "from": [
+            16,
+            3,
+            3
+          ],
+          "to": [
+            16,
+            13,
+            13
+          ]
+        }
+      ],
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "side": "deepresonance:block/tank_side"
+      }
+    }
+  },
+  "item_render_order": [
+    "frame",
+    "glass"
+  ],
+  "loader": "neoforge:composite",
   "textures": {
-    "bottom": "deepresonance:block/tank_bottom",
-    "side": "deepresonance:block/tank_side",
-    "top": "deepresonance:block/tank_top"
+    "particle": "deepresonance:block/tank_side"
   }
 }

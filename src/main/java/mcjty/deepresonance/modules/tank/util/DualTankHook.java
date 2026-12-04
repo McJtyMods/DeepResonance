@@ -12,22 +12,22 @@ import java.lang.ref.WeakReference;
 
 public class DualTankHook {
 
-    public DualTankHook(BlockEntity tile, Direction dir1, Direction dir2) {
-        this.tile = new WeakReference<>(tile);
-        this.dir1 = dir1;
-        this.dir2 = dir2;
-        this.allowDuplicates = false;
-        this.timeout = this.timeCounter = 0;
-    }
-
     private final WeakReference<BlockEntity> tile;
     private final Direction dir1;
     private final Direction dir2;
     private boolean allowDuplicates;
     private int timeout;
     private int timeCounter;
+    private BlockEntity tank1Block;
+    private BlockEntity tank2Block;
     private IFluidHandler tank1;
     private IFluidHandler tank2;
+
+    public DualTankHook(BlockEntity tile, Direction dir1, Direction dir2) {
+        this.tile = new WeakReference<>(tile);
+        this.dir1 = dir1;
+        this.dir2 = dir2;
+    }
 
     /**
      * Allows the 2 tanks to be the same tank (in case of multiblocks)
@@ -38,7 +38,7 @@ public class DualTankHook {
     }
 
     /**
-     * Sets a timeout value vor validation, prevent checking every tick when tanks are missing
+     * Sets a timeout for retrying unavailable fluid capabilities.
      *
      * @param timeout The timeout (in the number of {@link DualTankHook#checkTanks()} calls)
      */
@@ -74,63 +74,44 @@ public class DualTankHook {
     }
 
     public boolean checkTanks() {
-        BlockEntity be = this.tile.get();
-        if (be == null) {
+        BlockEntity machine = tile.get();
+        if (machine == null) {
             throw new IllegalStateException();
         }
-        Level world = be.getLevel();
-        BlockPos pos = be.getBlockPos();
-        boolean check = false;
-        if (!tank1Present()) {
-            if (timeCounter > 0) {
-                timeCounter--;
-                return false;
-            }
-            check = true;
-            BlockEntity tile = world.getBlockEntity(pos.relative(dir1));
-            if (tile != null) {
-                IFluidHandler f = world.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(dir1), Direction.DOWN);
-                if (f != null) {
-                    tank1 = f;
-                    if (!allowDuplicates && tank2Present() && getTank2().equals(getTank1())) {
-                        tank1 = null; //Do not circle-inject
-                        return false;
-                    }
-                } else {
-                    tank1 = null;
-                    return false;
-                }
-            } else {
-                return false;
-            }
+        Level world = machine.getLevel();
+        BlockPos pos = machine.getBlockPos();
+        BlockEntity input = world.getBlockEntity(pos.relative(dir1));
+        BlockEntity output = world.getBlockEntity(pos.relative(dir2));
+        if (input != tank1Block || output != tank2Block) {
+            tank1Block = input;
+            tank2Block = output;
+            timeCounter = 0;
         }
-        if (!tank2Present()) {
-            if (timeCounter > 0) {
-                timeCounter--;
-                return false;
+        if (timeCounter > 0) {
+            timeCounter--;
+            // A purifier can finish a batch while it waits for an input tank.
+            if (tank2Present()) {
+                tank2 = findTank(world, output, dir2.getOpposite());
             }
-            check = true;
-            BlockEntity tile = world.getBlockEntity(pos.relative(dir2));
-            if (tile != null) {
-                IFluidHandler f = world.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(dir2), Direction.UP);
-                if (f != null) {
-                    tank2 = f;
-                    if (!allowDuplicates && tank1Present() && getTank1().equals(getTank2())) {
-                        tank2 = null; //Do not circle-inject
-                        return false;
-                    }
-                } else {
-                    tank2 = null;
-                    return false;
-                }
-            } else {
-                return false;
-            }
+            return false;
         }
-        if (check) {
+
+        // A removed tank can still accept fluid through a previously obtained handler.
+        tank1 = findTank(world, input, dir1.getOpposite());
+        tank2 = findTank(world, output, dir2.getOpposite());
+        if (!tank1Present() || !tank2Present()) {
             timeCounter = timeout;
+            return false;
+        }
+        if (!allowDuplicates && tank1.equals(tank2)) {
+            tank2 = null;
+            timeCounter = timeout;
+            return false;
         }
         return true;
     }
 
+    private static IFluidHandler findTank(Level world, BlockEntity tank, Direction side) {
+        return tank == null ? null : world.getCapability(Capabilities.FluidHandler.BLOCK, tank.getBlockPos(), tank.getBlockState(), tank, side);
+    }
 }

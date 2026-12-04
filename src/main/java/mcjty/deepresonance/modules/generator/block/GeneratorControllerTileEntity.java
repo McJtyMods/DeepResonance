@@ -12,6 +12,7 @@ import mcjty.lib.varia.Broadcaster;
 import mcjty.lib.varia.OrientationTools;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -67,22 +68,20 @@ public class GeneratorControllerTileEntity extends TickingTileEntity {
     @Override
     protected void tickServer() {
         boolean active1 = powerLevel > 0;
+        boolean running = false;
 
         // @todo optimize this?
         boolean dirty = false;
         Set<Integer> networks = new HashSet<>();
         for (Direction direction : OrientationTools.DIRECTION_VALUES) {
             BlockPos newC = getBlockPos().relative(direction);
-            Block b = level.getBlockState(newC).getBlock();
-            // @TODO WHAT IF WE HAVE MULTIPLE SEPARATE NETWORKS ADJACENT TO THE CONTROLLER? DON'T ALLOW!?
-            if (b == GeneratorModule.GENERATOR_PART.block().get()) {
-                GeneratorPartTileEntity generatorTileEntity = (GeneratorPartTileEntity) level.getBlockEntity(newC);
+            if (level.getBlockEntity(newC) instanceof GeneratorPartTileEntity generatorTileEntity) {
                 int networkId = generatorTileEntity.getMultiblockId();
-                if (networkId != -1 && !networks.contains(networkId)) {
-                    networks.add(networkId);
+                if (networkId != -1 && networks.add(networkId)) {
+                    GeneratorBlob network = generatorTileEntity.getBlob();
                     if (active1) {
                         // Only activate with sufficient energy collectors.
-                        int countCollectors = getCollectorBlocks(generatorTileEntity.getMultiblockId(), generatorTileEntity.getBlob(), newC);
+                        int countCollectors = getCollectorBlocks(networkId, network, newC);
                         if (countCollectors == 1) {
                             if (handleActivate(networkId, newC)) {
                                 dirty = true;
@@ -102,8 +101,13 @@ public class GeneratorControllerTileEntity extends TickingTileEntity {
                             dirty = true;
                         }
                     }
+                    running |= network.isActive();
                 }
             }
+        }
+        BlockState state = getBlockState();
+        if (state.getValue(BlockStateProperties.POWERED) != running) {
+            level.setBlock(worldPosition, state.setValue(BlockStateProperties.POWERED, running), Block.UPDATE_CLIENTS);
         }
         if (networks.isEmpty()) {
             shutdown = 0;
