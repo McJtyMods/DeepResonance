@@ -12,7 +12,6 @@ import mcjty.deepresonance.modules.generator.GeneratorModule;
 import mcjty.deepresonance.modules.generator.block.EnergyCollectorTileEntity;
 import mcjty.deepresonance.modules.generator.util.GeneratorConfig;
 import mcjty.deepresonance.setup.ClientSetup;
-import mcjty.lib.client.CustomRenderTypes;
 import mcjty.lib.client.RenderHelper;
 import mcjty.lib.client.RenderSettings;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -76,10 +75,12 @@ public class CollectorRenderer implements BlockEntityRenderer<EnergyCollectorTil
         if (!state.crystals.isEmpty()) {
             ResonatingCrystalRenderer.submitHalo(pose, collector, camera, ClientSetup.HALO, 0.75f, 1.0f);
             Vec3 eye = camera.pos.subtract(Vec3.atLowerCornerOf(state.blockPos));
-            collector.submitCustomGeometry(pose, CustomRenderTypes.translucent(), (captured, vertices) -> {
+            int startup = state.startup;
+            Set<BlockPos> crystals = state.crystals;
+            collector.submitCustomGeometry(pose, GeneratorEffectRenderer.EFFECTS, (captured, vertices) -> {
                 PoseStack copy = new PoseStack();
                 copy.last().set(captured);
-                renderLasers(eye, state.startup, state.crystals, copy, vertices);
+                renderLasers(eye, startup, crystals, copy, vertices);
             });
         }
     }

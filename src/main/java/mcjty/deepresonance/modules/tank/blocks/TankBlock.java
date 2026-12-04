@@ -49,6 +49,11 @@ public class TankBlock extends BaseBlock {
     }
 
     @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction side) {
+        return adjacentState.is(this) || super.skipRendering(state, adjacentState, side);
+    }
+
+    @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         ItemStack ret = new ItemStack(this);
         BlockEntity tile = level.getBlockEntity(pos);

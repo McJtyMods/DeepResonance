@@ -1,5 +1,6 @@
 package mcjty.deepresonance.setup;
 
+import mcjty.deepresonance.modules.generator.client.GeneratorEffectRenderer;
 import mcjty.deepresonance.modules.radiation.client.RadiationMonitorProperty;
 import mcjty.deepresonance.modules.radiation.client.RadiationOverlayRenderer;
 import mcjty.deepresonance.modules.radiation.network.PacketReturnRadiation;
@@ -32,6 +33,7 @@ public class ClientSetup implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ObjModelLoader.register();
+        GeneratorEffectRenderer.registerPipeline();
         RadiationMonitorProperty.register();
         TankTESR.registerFluidModel();
         HudElementRegistry.addLast(rl("radiation"), RadiationOverlayRenderer::onRender);
