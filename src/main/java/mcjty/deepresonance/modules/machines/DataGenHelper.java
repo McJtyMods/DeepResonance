@@ -10,20 +10,59 @@ import static mcjty.deepresonance.datagen.BlockStates.*;
 
 public class DataGenHelper {
 
+    private static final int BLOCK_SIZE = 16;
+    private static final int WINDOW_LEFT = 1;
+    private static final int WINDOW_RIGHT = 15;
+    private static final int WINDOW_BOTTOM = 8;
+    private static final int WINDOW_TOP = 13;
+
     public static BlockModelBuilder createCrystallizerModel(BaseBlockStateProvider provider) {
-        BlockModelBuilder ret = provider.models().cube("crystallizer", DEFAULT_BOTTOM, DEFAULT_TOP, Identifier.fromNamespaceAndPath(DeepResonance.MODID, "block/crystallizer"), DEFAULT_SIDE, DEFAULT_SIDE, DEFAULT_SIDE);
-        BlockModelBuilder.ElementBuilder elem = ret.element().from(0, 0, 0).to(16, 16, 16);
-        for (Direction direction : Direction.values()) {
-            elem = elem.face(direction).cullface(direction).texture("#" + direction.getName()).end();
+        Identifier front = Identifier.fromNamespaceAndPath(DeepResonance.MODID, "block/crystallizer");
+        BlockModelBuilder model = provider.models().withExistingParent("crystallizer", Identifier.withDefaultNamespace("block/block"))
+                .texture("particle", front)
+                .texture("front", front)
+                .texture("side", DEFAULT_SIDE)
+                .texture("top", DEFAULT_TOP)
+                .texture("bottom", DEFAULT_BOTTOM);
+        addCrystallizerCasing(model);
+        addCrystallizerChamber(model);
+        // The pane UVs use the translucent region of the front texture.
+        addFrontPanel(model, WINDOW_LEFT, WINDOW_BOTTOM, WINDOW_RIGHT, WINDOW_TOP);
+        return model;
+    }
+
+    private static void addCrystallizerCasing(BlockModelBuilder model) {
+        var casing = model.element().from(0, 0, 0).to(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+        casing.face(Direction.DOWN).texture("#bottom").cullface(Direction.DOWN);
+        casing.face(Direction.UP).texture("#top").cullface(Direction.UP);
+        for (Direction side : new Direction[]{Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            casing.face(side).texture("#side").cullface(side);
         }
-        ret = elem.end();
-        ret = ret.element().from(0, 0, 0).to(16, 7, 16).face(Direction.UP).texture("#" + Direction.UP.getName()).end().end();
-        elem = ret.element().from(16, 16, 16).to(0, 0, 0);
-        for (Direction direction : Direction.values()) {
-            elem = elem.face(direction.getOpposite()).cullface(Direction.NORTH).texture("#" + Direction.UP.getName()).end();
-        }
-        return elem.end()
-                .texture("particle", "deepresonance:block/crystallizer");
+
+        // Keep the opaque frame clear of the glass opening.
+        addFrontPanel(model, 0, 0, BLOCK_SIZE, WINDOW_BOTTOM);
+        addFrontPanel(model, 0, WINDOW_TOP, BLOCK_SIZE, BLOCK_SIZE);
+        addFrontPanel(model, 0, WINDOW_BOTTOM, WINDOW_LEFT, WINDOW_TOP);
+        addFrontPanel(model, WINDOW_RIGHT, WINDOW_BOTTOM, BLOCK_SIZE, WINDOW_TOP);
+    }
+
+    private static void addFrontPanel(BlockModelBuilder model, int minX, int minY, int maxX, int maxY) {
+        model.element().from(minX, minY, 0).to(maxX, maxY, 0)
+                .face(Direction.NORTH).texture("#front").cullface(Direction.NORTH);
+    }
+
+    private static void addCrystallizerChamber(BlockModelBuilder model) {
+        int left = WINDOW_LEFT;
+        int right = WINDOW_RIGHT;
+        int floor = 7;
+        int ceiling = 15;
+        int back = 15;
+        // The chamber has its own inward faces, inset from the exterior casing.
+        model.element().from(left, floor, 0).to(right, floor, back).face(Direction.UP).texture("#top");
+        model.element().from(left, ceiling, 0).to(right, ceiling, back).face(Direction.DOWN).texture("#top");
+        model.element().from(left, floor, 0).to(left, ceiling, back).face(Direction.EAST).texture("#top");
+        model.element().from(right, floor, 0).to(right, ceiling, back).face(Direction.WEST).texture("#top");
+        model.element().from(left, floor, back).to(right, ceiling, back).face(Direction.NORTH).texture("#top");
     }
 
     public static BlockModelBuilder createLaserModel(BaseBlockStateProvider provider) {

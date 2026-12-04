@@ -1,3 +1,10 @@
+26.2-8.0.1:
+- Fixed collector beams appearing cut off when they cross a glow effect.
+- Fixed tank walls, rims, and internal faces when tanks are placed together.
+- Fixed the smelter stalling or losing output after its output tank is replaced.
+- Fixed rendering artifacts around the crystallizer window and chamber.
+- Fixed the generator controller panel to show when the connected generator is running.
+
 26.2-8.0.0:
 - Ported to Minecraft 26.2 on NeoForge.
 - Added the operator-only /deepresonance testsetup command for purification, power generation, crystallization, and ore smelting stations.

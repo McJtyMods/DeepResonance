@@ -3,9 +3,9 @@ package mcjty.deepresonance.modules.core.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mcjty.deepresonance.modules.core.CoreModule;
 import mcjty.deepresonance.modules.core.block.ResonatingCrystalTileEntity;
+import mcjty.deepresonance.modules.generator.client.GeneratorEffectRenderer;
 import mcjty.deepresonance.setup.ClientSetup;
 import mcjty.lib.client.AbstractDynamicBakedModel;
-import mcjty.lib.client.CustomRenderTypes;
 import mcjty.lib.client.RenderHelper;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -50,7 +50,7 @@ public class ResonatingCrystalRenderer implements BlockEntityRenderer<Resonating
         pose.pushPose();
         pose.translate(0.5f, y, 0.5f);
         pose.mulPose(camera.orientation);
-        collector.submitCustomGeometry(pose, CustomRenderTypes.translucent(), (captured, vertices) -> {
+        collector.submitCustomGeometry(pose, GeneratorEffectRenderer.EFFECTS, (captured, vertices) -> {
             var matrix = captured.pose();
             int light = RenderHelper.MAX_BRIGHTNESS;
             vertices.addVertex(matrix, -radius, -radius, 0).setColor(-1).setUv(sprite.getU0(), sprite.getV1()).setOverlay(0).setLight(light).setNormal(0, 0, 1);
