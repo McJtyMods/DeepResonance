@@ -26,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -116,15 +117,18 @@ final class ResonanceTestSetup {
         var second = test.getBlockEntity(ORIGIN.offset(1, 1, -7), ResonatingCrystalTileEntity.class);
         var third = test.getBlockEntity(ORIGIN.offset(2, 1, -8), ResonatingCrystalTileEntity.class);
         BlockPos partPos = ORIGIN.offset(-3, 0, -7);
+        BlockPos controllerPos = ORIGIN.offset(-3, 0, -3);
         BlockPos leverPos = ORIGIN.offset(-4, 0, -3);
         var part = test.getBlockEntity(partPos, GeneratorPartTileEntity.class);
         test.assertTrue(!test.getBlockState(partPos).getValue(BlockStateProperties.POWERED), "the freshly built generator is off");
 
+        test.assertTrue(!test.getBlockState(controllerPos).getValue(BlockStateProperties.POWERED), "the controller panel starts off");
         test.pullLever(leverPos);
         test.startSequence()
                 .thenWaitUntil(() -> {
                     test.assertTrue(first.isGlowing() && second.isGlowing() && third.isGlowing(), "the collector activates all three crystals");
                     test.assertTrue(test.getBlockState(partPos).getValue(BlockStateProperties.POWERED), "the generator parts light up");
+                    test.assertTrue(test.getBlockState(controllerPos).getValue(BlockStateProperties.POWERED), "the active controller panel lights up");
                     test.assertTrue(part.getBlob() != null && part.getBlob().getEnergy() > 0, "the generator produces energy");
                     Block cell = Tools.getBlock(STORAGE_CELL);
                     if (cell != null && cell != Blocks.AIR) {
@@ -137,6 +141,7 @@ final class ResonanceTestSetup {
                 .thenExecute(() -> test.pullLever(leverPos))
                 .thenWaitUntil(() -> {
                     test.assertTrue(!test.getBlockState(partPos).getValue(BlockStateProperties.POWERED), "turning the generator off clears its lit state");
+                    test.assertTrue(!test.getBlockState(controllerPos).getValue(BlockStateProperties.POWERED), "the controller panel goes dark on shutdown");
                     test.assertTrue(!first.isGlowing() && !second.isGlowing() && !third.isGlowing(), "all crystals stop glowing");
                 })
                 .thenExecute(() -> test.pullLever(leverPos))
@@ -156,6 +161,7 @@ final class ResonanceTestSetup {
                     test.assertBlockPresent(Blocks.AIR, ORIGIN.south());
                     test.assertValueEqual(part.getBlob().getGeneratorBlocks(), 3, "the detached multiblock contains the three remaining parts");
                     test.assertTrue(!test.getBlockState(partPos).getValue(BlockStateProperties.POWERED), "the detached generator parts go dark");
+                    test.assertTrue(!test.getBlockState(controllerPos).getValue(BlockStateProperties.POWERED), "the disconnected controller panel goes dark");
                     test.assertTrue(!first.isGlowing() && !second.isGlowing() && !third.isGlowing(), "a disconnected collector switches off its crystals");
                 })
                 .thenSucceed();
@@ -196,12 +202,14 @@ final class ResonanceTestSetup {
         BlockPos smelterPos = lavaPos.above();
         var lava = test.getBlockEntity(lavaPos, TankTileEntity.class).getFluidHandler();
         var smelter = test.getBlockEntity(smelterPos, SmelterTileEntity.class);
-        var output = test.getBlockEntity(smelterPos.above(), TankTileEntity.class).getFluidHandler();
+        BlockPos outputPos = smelterPos.above();
+        var originalState = test.getBlockState(outputPos);
+        var originalOutput = test.getBlockEntity(outputPos, TankTileEntity.class).getFluidHandler();
 
         var startingLava = TankTransfers.contents(lava);
         test.assertTrue(startingLava.getFluid() == Fluids.LAVA
                 && startingLava.getAmount() * 2 == TankTransfers.capacity(lava), "the bottom tank starts half full of lava");
-        test.assertTrue(TankTransfers.contents(output).isEmpty(), "the upper tank starts empty");
+        test.assertTrue(TankTransfers.contents(originalOutput).isEmpty(), "the upper tank starts empty");
 
         Block creativeCell = Tools.getBlock(CREATIVE_CELL);
         if (creativeCell != null && creativeCell != Blocks.AIR) {
@@ -209,12 +217,38 @@ final class ResonanceTestSetup {
         } else {
             test.onEachTick(() -> EnergyTools.receiveEnergy(smelter, Direction.EAST, 1000));
         }
-        test.succeedWhen(() -> {
-            var produced = TankTransfers.contents(output);
-            test.assertTrue(LiquidCrystalData.isValidLiquidCrystalStack(produced), "the smelter produces RCL in the upper tank");
-            test.assertValueEqual(produced.getAmount(), SmelterConfig.RCL_PER_ORE.get(), "the output contains one batch of RCL");
-            test.assertTrue(TankTransfers.contents(lava).getAmount() < startingLava.getAmount(), "the smelter consumes lava");
-        });
+        test.startSequence()
+                .thenWaitUntil(() -> test.assertTrue(smelter.getProgress() > 0, "the smelter begins processing"))
+                .thenExecute(() -> test.setBlock(outputPos, Blocks.AIR))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    int pausedProgress = smelter.getProgress();
+                    test.runAfterDelay(5, () -> test.assertValueEqual(smelter.getProgress(), pausedProgress,
+                            "the smelter pauses while the output tank is missing"));
+                })
+                .thenIdle(8)
+                .thenExecute(() -> {
+                    var level = test.getLevel();
+                    var player = test.makeMockPlayer(GameType.SURVIVAL);
+                    Block tank = originalState.getBlock();
+                    for (BlockPos pos : new BlockPos[]{outputPos, outputPos.above()}) {
+                        test.setBlock(pos, originalState);
+                        tank.setPlacedBy(level, test.absolutePos(pos), originalState, player, new ItemStack(tank));
+                    }
+                    var lower = test.getBlockEntity(outputPos, TankTileEntity.class);
+                    var upper = test.getBlockEntity(outputPos.above(), TankTileEntity.class);
+                    test.assertTrue(lower.getMultiblockId() != -1 && lower.getMultiblockId() == upper.getMultiblockId(),
+                            "the replacement tanks form a multiblock");
+                })
+                .thenWaitUntil(() -> {
+                    var replacement = test.getBlockEntity(outputPos, TankTileEntity.class).getFluidHandler();
+                    var produced = TankTransfers.contents(replacement);
+                    test.assertTrue(LiquidCrystalData.isValidLiquidCrystalStack(produced), "the replacement tank receives RCL");
+                    test.assertValueEqual(produced.getAmount(), SmelterConfig.RCL_PER_ORE.get(), "the output receives the interrupted batch");
+                    test.assertTrue(TankTransfers.contents(originalOutput).isEmpty(), "the removed tank receives no RCL");
+                    test.assertTrue(TankTransfers.contents(lava).getAmount() < startingLava.getAmount(), "the smelter consumes lava");
+                })
+                .thenSucceed();
     }
 
     private static CommandSourceStack source(GameTestHelper test) {

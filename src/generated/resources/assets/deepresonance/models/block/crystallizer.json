@@ -1,31 +1,27 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
   "elements": [
     {
       "faces": {
         "down": {
           "cullface": "down",
-          "texture": "#down"
+          "texture": "#bottom"
         },
         "east": {
           "cullface": "east",
-          "texture": "#east"
-        },
-        "north": {
-          "cullface": "north",
-          "texture": "#north"
+          "texture": "#side"
         },
         "south": {
           "cullface": "south",
-          "texture": "#south"
+          "texture": "#side"
         },
         "up": {
           "cullface": "up",
-          "texture": "#up"
+          "texture": "#top"
         },
         "west": {
           "cullface": "west",
-          "texture": "#west"
+          "texture": "#side"
         }
       },
       "from": [
@@ -41,8 +37,9 @@
     },
     {
       "faces": {
-        "up": {
-          "texture": "#up"
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
         }
       },
       "from": [
@@ -52,56 +49,173 @@
       ],
       "to": [
         16.0,
+        8.0,
+        0.0
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        }
+      },
+      "from": [
+        0.0,
+        13.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        16.0,
+        0.0
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        }
+      },
+      "from": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "to": [
+        1.0,
+        13.0,
+        0.0
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        }
+      },
+      "from": [
+        15.0,
+        8.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        13.0,
+        0.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        1.0,
         7.0,
-        16.0
+        0.0
+      ],
+      "to": [
+        15.0,
+        7.0,
+        15.0
       ]
     },
     {
       "faces": {
         "down": {
-          "cullface": "north",
-          "texture": "#up"
-        },
-        "east": {
-          "cullface": "north",
-          "texture": "#up"
-        },
-        "north": {
-          "cullface": "north",
-          "texture": "#up"
-        },
-        "south": {
-          "cullface": "north",
-          "texture": "#up"
-        },
-        "up": {
-          "cullface": "north",
-          "texture": "#up"
-        },
-        "west": {
-          "cullface": "north",
-          "texture": "#up"
+          "texture": "#top"
         }
       },
       "from": [
-        16.0,
-        16.0,
-        16.0
+        1.0,
+        15.0,
+        0.0
       ],
       "to": [
-        0.0,
-        0.0,
+        15.0,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        1.0,
+        7.0,
+        0.0
+      ],
+      "to": [
+        1.0,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "west": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        15.0,
+        7.0,
+        0.0
+      ],
+      "to": [
+        15.0,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#top"
+        }
+      },
+      "from": [
+        1.0,
+        7.0,
+        15.0
+      ],
+      "to": [
+        15.0,
+        15.0,
+        15.0
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        }
+      },
+      "from": [
+        1.0,
+        8.0,
+        0.0
+      ],
+      "to": [
+        15.0,
+        13.0,
         0.0
       ]
     }
   ],
   "textures": {
-    "down": "deepresonance:block/machine_bottom",
-    "east": "deepresonance:block/machine_side",
-    "north": "deepresonance:block/crystallizer",
+    "bottom": "deepresonance:block/machine_bottom",
+    "front": "deepresonance:block/crystallizer",
     "particle": "deepresonance:block/crystallizer",
-    "south": "deepresonance:block/machine_side",
-    "up": "deepresonance:block/machine_top",
-    "west": "deepresonance:block/machine_side"
+    "side": "deepresonance:block/machine_side",
+    "top": "deepresonance:block/machine_top"
   }
 }
