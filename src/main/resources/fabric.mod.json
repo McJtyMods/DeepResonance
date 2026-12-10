@@ -11,6 +11,7 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
+    "rrv_client": ["mcjty.deepresonance.compat.rrv.DeepResonanceRrvPlugin"],
     "main": [
       "mcjty.deepresonance.DeepResonance"
     ],
@@ -33,12 +34,13 @@
     "java": ">=25",
     "fabric-api": ">=0.164.0+26.3",
     "forgeconfigapiport": ">=26.3.1",
-    "mcjtylib": ">=26.3-11.0.4-fabric",
+    "mcjtylib": ">=26.3-11.0.7-fabric",
     "rftoolsbase": ">=26.3-9.0.0-fabric"
   },
   "suggests": {
     "theoneprobe": "*",
     "jei": "*",
+    "rrv": ">=9.0.3 <10.0.0",
     "rftoolscontrol": "*"
   },
   "accessWidener": "deepresonance.accesswidener",
