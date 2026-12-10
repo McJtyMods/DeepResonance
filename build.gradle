@@ -54,7 +54,7 @@ dependencies {
     top()
     mcjtylib()
     rftoolsbase()
-    runtimeOnly "vazkii.patchouli:patchouli-fabric:26.1-94"
+    patchouliRuntime()
 }
 
 modpublisher(['the-one-probe'], ['mcjtylib', 'rftools-base', 'fabric-api', 'forge-config-api-port'], ['the-one-probe'], ['mcjtylib', 'rftools-base', 'fabric-api', 'forge-config-api-port'], [])
