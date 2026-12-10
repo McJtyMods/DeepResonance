@@ -1,3 +1,6 @@
+26.1.2-7.0.2-fabric:
+- Added Laser, Purifier, and Smelter recipes to Reliable Recipe Viewer
+
 26.1.2-7.0.1-fabric:
 - Fixed collector beams appearing cut off when they cross a glow effect.
 - Fixed tank walls, rims, and internal faces when tanks are placed together.
