@@ -14,8 +14,9 @@ plugins {
 
 // Use matching sibling sources when this mod checkout is opened directly.
 ['TheOneProbe', 'McJtyLib', 'RFToolsBase'].each { mod ->
-    def checkout = file("../${mod}_fabric")
-    if (new File(checkout, 'build.gradle').isFile()) {
+    def candidates = [file("../${mod}"), file("../${mod}_fabric")]
+    def checkout = candidates.find { new File(it, 'build.gradle').isFile() }
+    if (checkout != null) {
         include mod
         project(":${mod}").projectDir = checkout
     }
