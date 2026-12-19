@@ -4,7 +4,7 @@ Deep Resonance: a powergen mod for Minecraft involving crystals
 
 ## Building
 
-Use Java 25. With the sibling MultiWorkspace checkout, run `./gradlew :DeepResonance:build` from `Multi_neo` or `./gradlew build` from this checkout. Regenerate resources with `./gradlew :DeepResonance:runClientData` from MultiWorkspace.
+Use Java 25. With this mod inside MultiWorkspace, run `./gradlew :DeepResonance:build` from the workspace root or `./gradlew build` from this checkout. Regenerate resources with `./gradlew :DeepResonance:runClientData` from MultiWorkspace.
 
 Run the adapted McJty Mod Lab and test setup command GameTests with `./gradlew -PdeepResonanceTests :DeepResonance:runGameTestServer` from MultiWorkspace.
 
